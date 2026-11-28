@@ -1,0 +1,88 @@
+/* Access gate. Notes and mock papers are shipped encrypted (AES-GCM).
+   The level key is wrapped under each access code of that level or higher, so a
+   Sec 3 code also opens Sec 1 and 2. We keep only the PBKDF2-derived code key in
+   localStorage, never the code itself. SALT and ITER must match build.py. */
+(function () {
+  var cfgEl = document.getElementById('ma-enc');
+  if (!cfgEl) return;
+  var cfg = JSON.parse(cfgEl.textContent);
+  var SALT = 'matharsenal-access-v1', ITER = 200000, SK = 'ma-keys';
+  var enc = new TextEncoder(), dec = new TextDecoder();
+  var slot = document.getElementById('ma-slot'), lock = document.getElementById('ma-lock');
+
+  function fromB64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function toB64(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function stored() { try { return JSON.parse(localStorage.getItem(SK)) || []; } catch (e) { return []; } }
+  function store(list) { try { localStorage.setItem(SK, JSON.stringify(list)); } catch (e) {} }
+  function norm(c) { return c.toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+
+  function derive(code) {
+    return crypto.subtle.importKey('raw', enc.encode(norm(code)), 'PBKDF2', false, ['deriveBits']).then(function (km) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(SALT), iterations: ITER }, km, 256);
+    }).then(toB64);
+  }
+  /* Try one derived code key against this page's wrapped level keys. */
+  function levelKey(w) {
+    return crypto.subtle.importKey('raw', fromB64(w), 'AES-GCM', false, ['decrypt']).then(function (wk) {
+      var i = 0;
+      function next() {
+        if (i >= cfg.wraps.length) return Promise.resolve(null);
+        var wr = cfg.wraps[i++];
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(wr.iv) }, wk, fromB64(wr.ct)).catch(function () { return next(); });
+      }
+      return next();
+    });
+  }
+  function firstKey(list) {
+    var i = 0;
+    function next() {
+      if (i >= list.length) return Promise.resolve(null);
+      return levelKey(list[i++]).then(function (k) { return k || next(); });
+    }
+    return next();
+  }
+  function loadScripts(list, done) {
+    var i = 0;
+    (function next() {
+      if (i >= list.length) { if (done) done(); return; }
+      var s = document.createElement('script');
+      s.src = list[i++]; s.onload = s.onerror = next; document.head.appendChild(s);
+    })();
+  }
+  function showLock(msg) {
+    document.body.classList.add('ma-locked');
+    var wait = document.getElementById('ma-wait'); if (wait) wait.remove();
+    (lock || slot).innerHTML =
+      '<div class="lock-box"><h3>🔒 ' + cfg.name + ' is locked</h3>' +
+      '<p>Enter your access code to open this page. A code for a higher level also opens the lower levels.</p>' +
+      '<form id="ma-form"><input id="ma-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Access code" aria-label="Access code">' +
+      '<button class="done-btn" type="submit">Unlock</button></form><p class="lock-msg" id="ma-msg" role="status"></p></div>';
+    var msgEl = document.getElementById('ma-msg'); msgEl.textContent = msg || '';
+    document.getElementById('ma-form').onsubmit = function (e) {
+      e.preventDefault();
+      var code = document.getElementById('ma-code').value;
+      if (!norm(code)) return;
+      msgEl.textContent = 'Checking…';
+      derive(code).then(function (w) {
+        return levelKey(w).then(function (k) {
+          if (!k) { msgEl.textContent = 'That code does not open ' + cfg.name + '. Check it, or use the code for this level or a higher one.'; return; }
+          var list = stored(); if (list.indexOf(w) < 0) list.push(w); store(list);
+          location.reload();
+        });
+      }).catch(function () { msgEl.textContent = 'Could not check the code in this browser.'; });
+    };
+  }
+  function boot() {
+    if (!(window.crypto && crypto.subtle)) { loadScripts(cfg.always, function () { showLock('This browser cannot open locked pages (it needs https).'); }); return; }
+    firstKey(stored()).then(function (raw) {
+      if (!raw) { loadScripts(cfg.always, function () { showLock(); }); return null; }
+      return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']).then(function (k) {
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(cfg.iv) }, k, fromB64(cfg.ct));
+      }).then(function (pt) {
+        slot.innerHTML = dec.decode(pt);
+        loadScripts(cfg.always.concat(cfg.unlocked));
+      });
+    }).catch(function () { loadScripts(cfg.always, function () { showLock('Please enter your access code again.'); }); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
