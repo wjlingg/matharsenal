@@ -10,6 +10,7 @@
   function mark(sel, key, val) {
     document.querySelectorAll(sel).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset[key] === val); });
   }
+  var tr = document.body && document.body.dataset.track; if (tr) set('ma-track', tr);
   var theme = get('ma-theme', null) || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper');
   applyTheme(theme); applyFont(get('ma-font', 'serif'));
   var size = parseInt(get('ma-size', '0'), 10); if (size) applySize(size);

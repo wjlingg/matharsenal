@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secondary 4 G2 — MathArsenal</title>
+<meta name="description" content="E-Math notes and practice for Secondary 1 to 4.">
+<script>(function(){try{var t=localStorage.getItem('ma-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'paper');
+document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-font',localStorage.getItem('ma-font')||'serif');
+var s=localStorage.getItem('ma-size');if(s)document.documentElement.style.setProperty('--fs',s+'px');}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+</head>
+<body data-track="g2">
+<div class="progress-bar" id="progress-bar"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Topics">☰</button><a class="brand" href="../../g2/index.html">Math<span>Arsenal</span></a><a class="track-badge" href="../../index.html" title="Switch stream" aria-label="Stream G2, switch stream">G2</a>
+  <nav class="levels" aria-label="Levels"><a href="../../g2/s1/index.html">S1</a><a href="../../g2/s2/index.html">S2</a><a href="../../g2/s3/index.html">S3</a><a href="../../g2/s4/index.html" aria-current="page">S4</a><a href="../../g2/exams/index.html">Exams</a></nav>
+  <div class="spacer"></div>
+  <div class="settings">
+    <button class="icon-btn" id="settings-btn" aria-expanded="false" aria-controls="settings-pop" title="Reading settings">Aa</button>
+    <div class="pop" id="settings-pop">
+      <h4>Colour</h4>
+      <div class="seg">
+        <button data-theme-btn="paper" aria-pressed="false">Paper</button>
+        <button data-theme-btn="sage" aria-pressed="false">Sage</button>
+        <button data-theme-btn="night" aria-pressed="false">Night</button>
+      </div>
+      <h4>Font</h4>
+      <div class="seg">
+        <button data-font-btn="serif" aria-pressed="false">Serif</button>
+        <button data-font-btn="sans" aria-pressed="false">Sans</button>
+      </div>
+      <h4>Text size</h4>
+      <div class="seg"><button id="size-minus" aria-label="Smaller text">A−</button><button id="size-plus" aria-label="Larger text">A+</button></div>
+    </div>
+  </div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="shell">
+<aside class="sidebar" id="sidebar" data-level-topics="s3-t07,s3-t08,s4-t03,s4-t02,s3-t11"><h3>Secondary 4</h3><div class="side-progress" data-count></div><input class="filter" id="filter" type="search" placeholder="Filter topics…" aria-label="Filter topics"><ul class="toc"><li data-topic="s3-t07"><a href="../s4/t07-applications-of-trigonometry.html"><span class="num">1</span><span>Applications of Trigonometry</span><span class="tick">✓</span></a></li><li data-topic="s3-t08"><a href="../s4/t08-arc-length-sector-area-and-radian-measure.html"><span class="num">2</span><span>Arc Length, Sector Area and Radian Measure</span><span class="tick">✓</span></a></li><li data-topic="s4-t03"><a href="../s4/t03-probability-of-combined-events.html"><span class="num">3</span><span>Probability of Combined Events</span><span class="tick">✓</span></a></li><li data-topic="s4-t02"><a href="../s4/t02-statistical-data-analysis.html"><span class="num">4</span><span>Statistical Data Analysis</span><span class="tick">✓</span></a></li><li data-topic="s3-t11"><a href="../s4/t11-geometrical-properties-of-circles.html"><span class="num">5</span><span>Geometrical Properties of Circles</span><span class="tick">✓</span></a></li></ul></aside>
+<main>
+<article><div class="crumb"><a href="../index.html">Home</a></div><h1>Secondary 4 E-Math <span class="track-tag">G2</span></h1><p style="color:var(--muted)">Bearings and 3-D, arcs and sectors, probability, statistics, circles.</p><div class="topic-grid"><a class="card" data-topic="s3-t07" href="t07-applications-of-trigonometry.html"><span class="num">1</span><span>Applications of Trigonometry</span></a><a class="card" data-topic="s3-t08" href="t08-arc-length-sector-area-and-radian-measure.html"><span class="num">2</span><span>Arc Length, Sector Area and Radian Measure</span></a><a class="card" data-topic="s4-t03" href="t03-probability-of-combined-events.html"><span class="num">3</span><span>Probability of Combined Events</span></a><a class="card" data-topic="s4-t02" href="t02-statistical-data-analysis.html"><span class="num">4</span><span>Statistical Data Analysis</span></a><a class="card" data-topic="s3-t11" href="t11-geometrical-properties-of-circles.html"><span class="num">5</span><span>Geometrical Properties of Circles</span></a></div></article>
+<div class="footer">Study in short blocks — take a 5-minute break every 25–30 minutes.</div>
+</main>
+</div>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 /* Access gate. Notes and mock papers are shipped encrypted (AES-GCM).
-   The level key is wrapped under each access code of that level or higher, so a
-   Sec 3 code also opens Sec 1 and 2. We keep only the PBKDF2-derived code key in
+   The level key is wrapped under each access code of that level or higher in the same
+   stream (G2 or G3), so a G2 Sec 3 code also opens G2 Sec 1 and 2, but never G3 pages.
+   A code looks like S3-G2-ABCDE-FGHIJ; only the last 10 characters are the secret. We keep only the PBKDF2-derived code key in
    localStorage, never the code itself. SALT and ITER must match build.py. */
 (function () {
   var cfgEl = document.getElementById('ma-enc');
@@ -14,7 +15,7 @@
   function toB64(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
   function stored() { try { return JSON.parse(localStorage.getItem(SK)) || []; } catch (e) { return []; } }
   function store(list) { try { localStorage.setItem(SK, JSON.stringify(list)); } catch (e) {} }
-  function norm(c) { return c.toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function norm(c) { var n = c.toUpperCase().replace(/[^A-Z0-9]/g, ''); return n.length > 10 ? n.slice(-10) : n; }
 
   function derive(code) {
     return crypto.subtle.importKey('raw', enc.encode(norm(code)), 'PBKDF2', false, ['deriveBits']).then(function (km) {
@@ -54,7 +55,7 @@
     var wait = document.getElementById('ma-wait'); if (wait) wait.remove();
     (lock || slot).innerHTML =
       '<div class="lock-box"><h3>🔒 ' + cfg.name + ' is locked</h3>' +
-      '<p>Enter your access code to open this page. A code for a higher level also opens the lower levels.</p>' +
+      '<p>Enter your access code to open this page (it looks like S2-G2-XXXXX-XXXXX). A code for a higher level of the same stream also opens the lower levels.</p>' +
       '<form id="ma-form"><input id="ma-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Access code" aria-label="Access code">' +
       '<button class="done-btn" type="submit">Unlock</button></form><p class="lock-msg" id="ma-msg" role="status"></p></div>';
     var msgEl = document.getElementById('ma-msg'); msgEl.textContent = msg || '';
@@ -65,7 +66,7 @@
       msgEl.textContent = 'Checking…';
       derive(code).then(function (w) {
         return levelKey(w).then(function (k) {
-          if (!k) { msgEl.textContent = 'That code does not open ' + cfg.name + '. Check it, or use the code for this level or a higher one.'; return; }
+          if (!k) { msgEl.textContent = 'That code does not open ' + cfg.name + '. Check the stream (G2 or G3) and level in your code, or use the code for this level or a higher one.'; return; }
           var list = stored(); if (list.indexOf(w) < 0) list.push(w); store(list);
           location.reload();
         });

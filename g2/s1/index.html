@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secondary 1 G2 — MathArsenal</title>
+<meta name="description" content="E-Math notes and practice for Secondary 1 to 4.">
+<script>(function(){try{var t=localStorage.getItem('ma-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'paper');
+document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-font',localStorage.getItem('ma-font')||'serif');
+var s=localStorage.getItem('ma-size');if(s)document.documentElement.style.setProperty('--fs',s+'px');}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+</head>
+<body data-track="g2">
+<div class="progress-bar" id="progress-bar"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-label="Topics">☰</button><a class="brand" href="../../g2/index.html">Math<span>Arsenal</span></a><a class="track-badge" href="../../index.html" title="Switch stream" aria-label="Stream G2, switch stream">G2</a>
+  <nav class="levels" aria-label="Levels"><a href="../../g2/s1/index.html" aria-current="page">S1</a><a href="../../g2/s2/index.html">S2</a><a href="../../g2/s3/index.html">S3</a><a href="../../g2/s4/index.html">S4</a><a href="../../g2/exams/index.html">Exams</a></nav>
+  <div class="spacer"></div>
+  <div class="settings">
+    <button class="icon-btn" id="settings-btn" aria-expanded="false" aria-controls="settings-pop" title="Reading settings">Aa</button>
+    <div class="pop" id="settings-pop">
+      <h4>Colour</h4>
+      <div class="seg">
+        <button data-theme-btn="paper" aria-pressed="false">Paper</button>
+        <button data-theme-btn="sage" aria-pressed="false">Sage</button>
+        <button data-theme-btn="night" aria-pressed="false">Night</button>
+      </div>
+      <h4>Font</h4>
+      <div class="seg">
+        <button data-font-btn="serif" aria-pressed="false">Serif</button>
+        <button data-font-btn="sans" aria-pressed="false">Sans</button>
+      </div>
+      <h4>Text size</h4>
+      <div class="seg"><button id="size-minus" aria-label="Smaller text">A−</button><button id="size-plus" aria-label="Larger text">A+</button></div>
+    </div>
+  </div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="shell">
+<aside class="sidebar" id="sidebar" data-level-topics="s1-t01,s1-t02,s1-t03,s1-t04,s1-t05,s1-t07,s1-t08,s1-t09,s1-t10,s1-t12,s1-t13,s1-t14"><h3>Secondary 1</h3><div class="side-progress" data-count></div><input class="filter" id="filter" type="search" placeholder="Filter topics…" aria-label="Filter topics"><ul class="toc"><li data-topic="s1-t01"><a href="../s1/t01-prime-factors-and-multiples.html"><span class="num">1</span><span>Prime, Factors and Multiples</span><span class="tick">✓</span></a></li><li data-topic="s1-t02"><a href="../s1/t02-real-numbers.html"><span class="num">2</span><span>Real Numbers</span><span class="tick">✓</span></a></li><li data-topic="s1-t03"><a href="../s1/t03-approximation-and-estimation.html"><span class="num">3</span><span>Approximation and Estimation</span><span class="tick">✓</span></a></li><li data-topic="s1-t04"><a href="../s1/t04-basic-algebra-and-algebraic-manipulations.html"><span class="num">4</span><span>Basic Algebra and Algebraic Manipulations</span><span class="tick">✓</span></a></li><li data-topic="s1-t05"><a href="../s1/t05-linear-equations.html"><span class="num">5</span><span>Linear Equations</span><span class="tick">✓</span></a></li><li data-topic="s1-t07"><a href="../s1/t07-number-patterns.html"><span class="num">6</span><span>Number Patterns</span><span class="tick">✓</span></a></li><li data-topic="s1-t08"><a href="../s1/t08-percentage.html"><span class="num">7</span><span>Percentage</span><span class="tick">✓</span></a></li><li data-topic="s1-t09"><a href="../s1/t09-rate-ratio-and-speed.html"><span class="num">8</span><span>Rate, Ratio and Speed</span><span class="tick">✓</span></a></li><li data-topic="s1-t10"><a href="../s1/t10-basic-geometry.html"><span class="num">9</span><span>Basic Geometry</span><span class="tick">✓</span></a></li><li data-topic="s1-t12"><a href="../s1/t12-perimeter-and-area-of-plane-figures.html"><span class="num">10</span><span>Perimeter and Area of Plane Figures</span><span class="tick">✓</span></a></li><li data-topic="s1-t13"><a href="../s1/t13-volume-and-surface-area-of-prisms-and-cylinders.html"><span class="num">11</span><span>Volume and Surface Area of Prisms and Cylinders</span><span class="tick">✓</span></a></li><li data-topic="s1-t14"><a href="../s1/t14-statistical-data-handling.html"><span class="num">12</span><span>Statistical Data Handling</span><span class="tick">✓</span></a></li></ul></aside>
+<main>
+<article><div class="crumb"><a href="../index.html">Home</a></div><h1>Secondary 1 E-Math <span class="track-tag">G2</span></h1><p style="color:var(--muted)">Numbers, algebra, basic geometry, statistics.</p><div class="topic-grid"><a class="card" data-topic="s1-t01" href="t01-prime-factors-and-multiples.html"><span class="num">1</span><span>Prime, Factors and Multiples</span></a><a class="card" data-topic="s1-t02" href="t02-real-numbers.html"><span class="num">2</span><span>Real Numbers</span></a><a class="card" data-topic="s1-t03" href="t03-approximation-and-estimation.html"><span class="num">3</span><span>Approximation and Estimation</span></a><a class="card" data-topic="s1-t04" href="t04-basic-algebra-and-algebraic-manipulations.html"><span class="num">4</span><span>Basic Algebra and Algebraic Manipulations</span></a><a class="card" data-topic="s1-t05" href="t05-linear-equations.html"><span class="num">5</span><span>Linear Equations</span></a><a class="card" data-topic="s1-t07" href="t07-number-patterns.html"><span class="num">6</span><span>Number Patterns</span></a><a class="card" data-topic="s1-t08" href="t08-percentage.html"><span class="num">7</span><span>Percentage</span></a><a class="card" data-topic="s1-t09" href="t09-rate-ratio-and-speed.html"><span class="num">8</span><span>Rate, Ratio and Speed</span></a><a class="card" data-topic="s1-t10" href="t10-basic-geometry.html"><span class="num">9</span><span>Basic Geometry</span></a><a class="card" data-topic="s1-t12" href="t12-perimeter-and-area-of-plane-figures.html"><span class="num">10</span><span>Perimeter and Area of Plane Figures</span></a><a class="card" data-topic="s1-t13" href="t13-volume-and-surface-area-of-prisms-and-cylinders.html"><span class="num">11</span><span>Volume and Surface Area of Prisms and Cylinders</span></a><a class="card" data-topic="s1-t14" href="t14-statistical-data-handling.html"><span class="num">12</span><span>Statistical Data Handling</span></a></div></article>
+<div class="footer">Study in short blocks — take a 5-minute break every 25–30 minutes.</div>
+</main>
+</div>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

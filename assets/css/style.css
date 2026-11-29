@@ -92,6 +92,10 @@ button { font: inherit; color: inherit; }
 .levels a {
   text-decoration: none; color: var(--muted); padding: .3rem .7rem; border-radius: 999px; font-weight: 700;
 }
+.track-badge { margin-left: .5rem; padding: .15rem .5rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font: 700 .8rem/1.4 var(--font-ui, inherit); text-decoration: none; border: 1px solid var(--accent); }
+.track-badge:hover { background: var(--surface-2); }
+.track-tag { font-size: .55em; vertical-align: middle; padding: .1rem .5rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-family: var(--font-ui, inherit); }
+.card.last { border-color: var(--accent); }
 .levels a:hover { background: var(--surface-2); color: var(--text); }
 .levels a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); }
 .spacer { flex: 1; }
