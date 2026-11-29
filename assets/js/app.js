@@ -18,12 +18,12 @@
     if (max === null) return;
     function hideAbove(sel, re) {
       document.querySelectorAll(sel).forEach(function (el) {
-        var m = re.exec(el.getAttribute(el.hasAttribute('data-exam-card') ? 'data-exam-card' : 'href') || '');
+        var m = re.exec(el.getAttribute(el.hasAttribute('data-exam-card') ? 'data-exam-card' : el.hasAttribute('data-practice-card') ? 'data-practice-card' : 'href') || '');
         if (m && parseInt(m[1], 10) > max) el.style.display = 'none';
       });
     }
     hideAbove('.levels a, a.card[data-level-topics]', /(?:^|\/)s(\d)\/index\.html$/);
-    hideAbove('[data-exam-card]', /^s(\d)-/);
+    hideAbove('[data-exam-card], [data-practice-card]', /^s(\d)-/);
   })();
   var theme = get('ma-theme', null) || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper');
   applyTheme(theme); applyFont(get('ma-font', 'serif'));
