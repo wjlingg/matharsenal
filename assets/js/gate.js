@@ -58,7 +58,7 @@
     var wait = document.getElementById('ma-wait'); if (wait) wait.remove();
     (lock || slot).innerHTML =
       '<div class="lock-box"><h3>🔒 ' + cfg.name + ' is locked</h3>' +
-      '<p>Enter your access code to open this page (it looks like S2-G1-XXXXX-XXXXX). A code for a higher level of the same stream also opens the lower levels.</p>' +
+      '<p>Enter your ' + (cfg.track ? cfg.track.toUpperCase() + ' ' : '') + 'access code.</p>' +
       '<form id="ma-form"><input id="ma-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Access code" aria-label="Access code">' +
       '<button class="done-btn" type="submit">Unlock</button></form><p class="lock-msg" id="ma-msg" role="status"></p></div>';
     var msgEl = document.getElementById('ma-msg'); msgEl.textContent = msg || '';
@@ -69,7 +69,7 @@
       msgEl.textContent = 'Checking…';
       derive(code).then(function (w) {
         return levelKey(w).then(function (k) {
-          if (!k) { msgEl.textContent = 'That code does not open ' + cfg.name + '. Check the stream (G1, G2 or G3) and level in your code, or use the code for this level or a higher one.'; return; }
+          if (!k) { msgEl.textContent = 'That code does not open this page. Please check it is the code for your stream and level.'; return; }
           if (expired() && !levelKey.master) { msgEl.textContent = EXPMSG; return; }
           var list = stored(); if (list.indexOf(w) < 0) list.push(w); store(list);
           try { var a = JSON.parse(localStorage.getItem('ma-access')) || {}; if (cfg.track && levelKey.last > (a[cfg.track] == null ? -1 : a[cfg.track])) a[cfg.track] = levelKey.last; localStorage.setItem('ma-access', JSON.stringify(a)); } catch (e) {}
