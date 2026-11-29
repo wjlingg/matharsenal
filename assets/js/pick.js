@@ -85,6 +85,9 @@
       }).catch(function () { msg.textContent = 'Could not check the code in this browser (it needs https).'; });
     };
   }
+  /* ?enter=g2 : ask for a (higher-level) code even though this stream is already open. */
+  var want = (location.search.match(/[?&]enter=([a-z0-9]+)/) || [])[1];
+  if (want && cfg[want]) ask(want, cfg[want].name);
   document.querySelectorAll('[data-track-card]').forEach(function (a) {
     var t = a.dataset.trackCard;
     if (!cfg[t]) return;
