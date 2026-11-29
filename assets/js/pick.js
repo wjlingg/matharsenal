@@ -21,6 +21,9 @@
       return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(SALT), iterations: ITER }, km, 256);
     }).then(toB64);
   }
+  /* Codes expire on the first day of a month (Singapore time); the master code never does. Progress is not touched. */
+  function lapsed(track) { var e = cfg[track].exp; return !!e && new Date(Date.now() + 288e5).toISOString().slice(0, 10) >= e; }
+  var EXPMSG = 'That code has expired (codes change on the 1st of each month). Please use the new code for this month. Your progress is saved.';
   /* Does this derived code key open any level of the stream? */
   function opens(track, w) {
     var c = cfg[track];
@@ -28,8 +31,12 @@
       var i = 0;
       function next() {
         if (i >= c.wraps.length) return false;
-        var wr = c.wraps[i++];
-        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(wr.iv) }, wk, fromB64(wr.ct)).then(function () { return true; }, next);
+        var idx = i, wr = c.wraps[i++];
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(wr.iv) }, wk, fromB64(wr.ct)).then(function () {
+          var isMaster = !!c.master && idx === c.wraps.length - 1;
+          if (lapsed(track) && !isMaster) return 'expired';
+          return true;
+        }, next);
       }
       return next();
     });
@@ -38,7 +45,7 @@
     var list = stored(), i = 0;
     function next() {
       if (i >= list.length) return Promise.resolve(false);
-      return opens(track, list[i++]).then(function (ok) { return ok || next(); }, next);
+      return opens(track, list[i++]).then(function (ok) { return ok === true || next(); }, next);
     }
     return next();
   }
@@ -51,7 +58,7 @@
         return crypto.subtle.importKey('raw', fromB64(w), 'AES-GCM', false, ['decrypt']).then(function (wk) {
           return c.wraps.reduce(function (q, wr, i) {
             return q.then(function () {
-              return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(wr.iv) }, wk, fromB64(wr.ct)).then(function () { if (i > best) best = i; }, function () {});
+              return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(wr.iv) }, wk, fromB64(wr.ct)).then(function () { var isMaster = !!c.master && i === c.wraps.length - 1; if (lapsed(track) && !isMaster) return; if (i > best) best = i; }, function () {});
             });
           }, Promise.resolve());
         });
@@ -78,6 +85,7 @@
       msg.textContent = 'Checking…';
       derive(code).then(function (w) {
         return opens(track, w).then(function (ok) {
+          if (ok === 'expired') { msg.textContent = EXPMSG; return; }
           if (!ok) { msg.textContent = 'That code is not a ' + name.split(' ')[0] + ' code. Check the stream and level in it.'; return; }
           var list = stored(); if (list.indexOf(w) < 0) list.push(w); store(list);
           go(track);

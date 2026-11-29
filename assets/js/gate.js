@@ -22,6 +22,9 @@
       return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(SALT), iterations: ITER }, km, 256);
     }).then(toB64);
   }
+  /* Codes expire on the first day of a month (Singapore time); the master code never does. Progress (ma-done, ma-exam-*) is not touched. */
+  function expired() { return !!cfg.exp && new Date(Date.now() + 288e5).toISOString().slice(0, 10) >= cfg.exp; }
+  var EXPMSG = 'Your access code has expired (codes change on the 1st of each month). Please enter the new code for this month. Your progress is saved and will still be here.';
   /* Try one derived code key against this page's wrapped level keys. */
   function levelKey(w) {
     return crypto.subtle.importKey('raw', fromB64(w), 'AES-GCM', false, ['decrypt']).then(function (wk) {
@@ -29,7 +32,7 @@
       function next() {
         if (i >= cfg.wraps.length) return Promise.resolve(null);
         var idx = i, wr = cfg.wraps[i++];
-        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(wr.iv) }, wk, fromB64(wr.ct)).then(function (k) { levelKey.last = (cfg.lvl || 0) + idx; return k; }, function () { return next(); });
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(wr.iv) }, wk, fromB64(wr.ct)).then(function (k) { levelKey.last = (cfg.lvl || 0) + idx; levelKey.master = !!cfg.master && idx === cfg.wraps.length - 1; return k; }, function () { return next(); });
       }
       return next();
     });
@@ -67,6 +70,7 @@
       derive(code).then(function (w) {
         return levelKey(w).then(function (k) {
           if (!k) { msgEl.textContent = 'That code does not open ' + cfg.name + '. Check the stream (G1, G2 or G3) and level in your code, or use the code for this level or a higher one.'; return; }
+          if (expired() && !levelKey.master) { msgEl.textContent = EXPMSG; return; }
           var list = stored(); if (list.indexOf(w) < 0) list.push(w); store(list);
           try { var a = JSON.parse(localStorage.getItem('ma-access')) || {}; if (cfg.track && levelKey.last > (a[cfg.track] == null ? -1 : a[cfg.track])) a[cfg.track] = levelKey.last; localStorage.setItem('ma-access', JSON.stringify(a)); } catch (e) {}
           location.reload();
@@ -74,15 +78,32 @@
       }).catch(function () { msgEl.textContent = 'Could not check the code in this browser.'; });
     };
   }
+  /* A page that is already open locks itself at midnight on the expiry date (not for the master code). Answers and
+     done marks are saved in the browser as they are typed, so reloading into the lock box loses nothing. */
+  function watchExpiry() {
+    if (!cfg.exp || levelKey.master) return;
+    var done = false;
+    function check() {
+      if (done || !expired()) return;
+      done = true;
+      setTimeout(function () { location.reload(); }, 500);
+    }
+    setInterval(check, 15000);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('focus', check);
+    window.addEventListener('pageshow', check);
+  }
   function boot() {
     if (!(window.crypto && crypto.subtle)) { loadScripts(cfg.always, function () { showLock('This browser cannot open locked pages (it needs https).'); }); return; }
     firstKey(stored()).then(function (raw) {
       if (!raw) { loadScripts(cfg.always, function () { showLock(); }); return null; }
+      if (expired() && !levelKey.master) { loadScripts(cfg.always, function () { showLock(EXPMSG); }); return null; }
       return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']).then(function (k) {
         return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(cfg.iv) }, k, fromB64(cfg.ct));
       }).then(function (pt) {
         slot.innerHTML = dec.decode(pt);
         loadScripts(cfg.always.concat(cfg.unlocked));
+        watchExpiry();
       });
     }).catch(function () { loadScripts(cfg.always, function () { showLock('Please enter your access code again.'); }); });
   }
