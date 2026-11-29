@@ -11,6 +11,20 @@
     document.querySelectorAll(sel).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset[key] === val); });
   }
   var tr = document.body && document.body.dataset.track; if (tr) set('ma-track', tr);
+  /* Show only the levels this person has a code for (saved as ma-access by the picker / lock box). */
+  (function () {
+    var max = null;
+    try { var a = JSON.parse(get('ma-access', '{}')) || {}; if (tr && typeof a[tr] === 'number') max = a[tr] + 1; } catch (e) {}
+    if (max === null) return;
+    function hideAbove(sel, re) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        var m = re.exec(el.getAttribute(el.hasAttribute('data-exam-card') ? 'data-exam-card' : 'href') || '');
+        if (m && parseInt(m[1], 10) > max) el.style.display = 'none';
+      });
+    }
+    hideAbove('.levels a, a.card[data-level-topics]', /(?:^|\/)s(\d)\/index\.html$/);
+    hideAbove('[data-exam-card]', /^s(\d)-/);
+  })();
   var theme = get('ma-theme', null) || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper');
   applyTheme(theme); applyFont(get('ma-font', 'serif'));
   var size = parseInt(get('ma-size', '0'), 10); if (size) applySize(size);

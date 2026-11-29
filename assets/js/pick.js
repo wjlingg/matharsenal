@@ -42,7 +42,28 @@
     }
     return next();
   }
-  function go(track) { location.href = track + '/index.html'; }
+  /* Highest level (0 = Sec 1 ... 3 = Sec 4) that any stored code opens in this stream; saved so the
+     stream only shows the levels this person has a code for. Cosmetic only: the encryption is the real gate. */
+  function maxLevel(track) {
+    var c = cfg[track], best = -1;
+    return stored().reduce(function (p, w) {
+      return p.then(function () {
+        return crypto.subtle.importKey('raw', fromB64(w), 'AES-GCM', false, ['decrypt']).then(function (wk) {
+          return c.wraps.reduce(function (q, wr, i) {
+            return q.then(function () {
+              return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(wr.iv) }, wk, fromB64(wr.ct)).then(function () { if (i > best) best = i; }, function () {});
+            });
+          }, Promise.resolve());
+        });
+      }).catch(function () {});
+    }, Promise.resolve()).then(function () { return best; });
+  }
+  function go(track) {
+    maxLevel(track).then(function (best) {
+      try { var a = JSON.parse(localStorage.getItem('ma-access')) || {}; if (best >= 0) a[track] = best; localStorage.setItem('ma-access', JSON.stringify(a)); } catch (e) {}
+      location.href = track + '/index.html';
+    });
+  }
   function ask(track, name) {
     box.hidden = false;
     box.innerHTML = '<h3>🔒 ' + name + '</h3><p>Enter your ' + name.split(' ')[0] + ' access code.</p>' +

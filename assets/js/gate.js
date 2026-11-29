@@ -28,8 +28,8 @@
       var i = 0;
       function next() {
         if (i >= cfg.wraps.length) return Promise.resolve(null);
-        var wr = cfg.wraps[i++];
-        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(wr.iv) }, wk, fromB64(wr.ct)).catch(function () { return next(); });
+        var idx = i, wr = cfg.wraps[i++];
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(wr.iv) }, wk, fromB64(wr.ct)).then(function (k) { levelKey.last = (cfg.lvl || 0) + idx; return k; }, function () { return next(); });
       }
       return next();
     });
@@ -68,6 +68,7 @@
         return levelKey(w).then(function (k) {
           if (!k) { msgEl.textContent = 'That code does not open ' + cfg.name + '. Check the stream (G2 or G3) and level in your code, or use the code for this level or a higher one.'; return; }
           var list = stored(); if (list.indexOf(w) < 0) list.push(w); store(list);
+          try { var a = JSON.parse(localStorage.getItem('ma-access')) || {}; if (cfg.track && levelKey.last > (a[cfg.track] == null ? -1 : a[cfg.track])) a[cfg.track] = levelKey.last; localStorage.setItem('ma-access', JSON.stringify(a)); } catch (e) {}
           location.reload();
         });
       }).catch(function () { msgEl.textContent = 'Could not check the code in this browser.'; });
