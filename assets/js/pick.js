@@ -1,4 +1,4 @@
-/* Stream picker: asks for an access code before entering G2 or G3.
+/* Stream picker: asks for an access code before entering G1, G2 or G3.
    A code is accepted if it opens any level of that stream (the check value is wrapped under
    every level's code). We then keep the derived key in localStorage ('ma-keys'), exactly as
    gate.js does, so the pages inside open without asking again. SALT / ITER / norm() must
